@@ -1,0 +1,14 @@
+apiVersion: sqs.services.k8s.aws/v1alpha1
+kind: Queue
+metadata:
+  name: app-notifications-queue
+  namespace: default
+spec:
+  queueName: Eks-Dev-notifications
+  visibilityTimeout: "30"
+  messageRetentionPeriod: "345600"
+  delaySeconds: "0"
+  receiveMessageWaitTimeSeconds: "10"
+  tags:
+    Environment: dev
+    ManagedBy: ACK

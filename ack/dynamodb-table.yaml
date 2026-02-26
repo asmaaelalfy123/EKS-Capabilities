@@ -1,0 +1,23 @@
+apiVersion: dynamodb.services.k8s.aws/v1alpha1
+kind: Table
+metadata:
+  name: app-orders-table
+  namespace: default
+spec:
+  tableName: Eks-Dev-orders
+  attributeDefinitions:
+    - attributeName: orderId
+      attributeType: S
+    - attributeName: customerId
+      attributeType: S
+  keySchema:
+    - attributeName: orderId
+      keyType: HASH
+    - attributeName: customerId
+      keyType: RANGE
+  billingMode: PAY_PER_REQUEST
+  tags:
+    - key: Environment
+      value: dev
+    - key: ManagedBy
+      value: ACK

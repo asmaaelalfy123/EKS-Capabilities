@@ -1,0 +1,67 @@
+apiVersion: kro.run/v1alpha1
+kind: ResourceGraphDefinition
+metadata:
+  name: webapp
+spec:
+  schema:
+    apiVersion: v1alpha1
+    kind: WebApp
+    spec:
+      appName: string
+      image: string
+      replicas: integer
+      serviceName: string
+      queueName: string
+  resources:
+    - id: deployment
+      template:
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: ${schema.spec.appName}
+        spec:
+          replicas: ${schema.spec.replicas}
+          selector:
+            matchLabels:
+              app: ${schema.spec.appName}
+          template:
+            metadata:
+              labels:
+                app: ${schema.spec.appName}
+            spec:
+              containers:
+                - name: app
+                  image: ${schema.spec.image}
+                  ports:
+                    - containerPort: 80
+                  envFrom:
+                    - secretRef:
+                        name: app-secret
+
+    - id: service
+      template:
+        apiVersion: v1
+        kind: Service
+        metadata:
+          name: ${schema.spec.serviceName}
+        spec:
+          selector:
+            app: ${schema.spec.appName}
+          ports:
+            - port: 80
+              targetPort: 80
+          type: ClusterIP
+
+    - id: queue
+      template:
+        apiVersion: sqs.services.k8s.aws/v1alpha1
+        kind: Queue
+        metadata:
+          name: ${schema.spec.appName}-queue
+        spec:
+          queueName: ${schema.spec.queueName}
+          visibilityTimeout: "30"
+          messageRetentionPeriod: "345600"
+          tags:
+            Environment: dev
+            App: ${schema.spec.appName}

@@ -1,0 +1,13 @@
+# Deploy a full WebApp stack using the KRO ResourceGraphDefinition.
+# This single manifest creates: Deployment + Service + SQS Queue
+apiVersion: kro.run/v1alpha1
+kind: WebApp
+metadata:
+  name: orders-app
+  namespace: default
+spec:
+  appName: orders-app
+  image: nginx:1.27
+  replicas: 2
+  serviceName: orders-app-svc
+  queueName: Eks-Dev-notifications
